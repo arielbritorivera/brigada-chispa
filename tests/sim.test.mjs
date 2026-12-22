@@ -95,6 +95,12 @@ test('a lost life resumes from the last checkpoint', () => {
   assert.ok(Math.abs(p.x - c.x) < 4); assert.equal(p.hp, p.maxhp);
 });
 
+test('falling returns the player to solid ground even when the camera has moved on', () => {
+  const w = new World(newRun(9, [member('ari')])), p = w.players[0];
+  p.safe = { x: 100, y: 208 }; w.cam.x = 300; p.x = 420; p.y = 310; const hp = p.hp; step(w, 1);
+  assert.equal(p.hp, hp - 1); assert.ok(Math.abs(p.x - 100) < 1); assert.ok(p.x > w.cam.x);
+});
+
 test('co-op: the run continues until both players are out', () => {
   const run = newRun(1, [member('ari'), member('luma')]), w = new World(run), [a, b] = w.players;
   run.party[0].lives = 1; a.inv = 0; a.hp = 1; w.hurtPlayer(a, 1); step(w, 130);

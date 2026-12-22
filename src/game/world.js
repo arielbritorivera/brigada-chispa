@@ -386,8 +386,11 @@ export class World {
     if (this.bossState !== 'dead') { p.hp--; this.stats.hurt++; this.combo = 0; }
     this.sfx('fall'); this.shake(5);
     if (p.hp <= 0) return this.killPlayer(p);
-    const s = p.safe || this.lv.start;
-    Object.assign(p, { x: clamp(s.x, this.cam.x + 12, this.cam.x + VW - 12), y: s.y, vx: 0, vy: 0, inv: 110, ride: null, dashT: 0 });
+    const mate = this.players.find((q) => q !== p && q.state === 'play');
+    const s = mate?.safe || p.safe || this.lv.start;
+    // Bring the camera back to the safe spot; clamping the player instead could drop them over a pit.
+    if (!mate) this.cam.x = clamp(Math.min(this.cam.x, s.x - 90), this.cam.min, this.cam.max);
+    Object.assign(p, { x: s.x, y: s.y, vx: 0, vy: 0, inv: 110, ride: null, dashT: 0 });
     this.ring(p.x, p.y - 12, p.hero.color, 30);
   }
   afterDeath(p) {
