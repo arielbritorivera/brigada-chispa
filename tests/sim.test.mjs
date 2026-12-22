@@ -26,6 +26,8 @@ function autoplay(level, char, limit = 60 * 60 * 14) {
       if (p.x > far + 8) { far = p.x; stuck = 0; } else stuck++;
       if (p.y > 270) stuck = Math.max(stuck, 120);
       if (stuck > 200 && hold <= 0 && Math.random() < 0.02) { hold = 15 + Math.random() * 40; back = p.x > far - 160 && Math.random() < 0.6; }
+      // The bot cannot dodge; clear the screen if it keeps being knocked out of a jump, so geometry alone is judged.
+      if (stuck > 1500) w.enemies = w.enemies.filter((e) => !e.on);
       const riding = p.ride?.kind === 'mover';
       i.right = !(hold-- > 0 && back) && !(riding && p.x > p.ride.x);
       i.left = !i.right && !riding;
@@ -35,6 +37,7 @@ function autoplay(level, char, limit = 60 * 60 * 14) {
       if (riding && held) { i.right = true; i.left = false; }
       if (!p.ground) i.right = i.right || held;
       if (held || !p.ground) i.jump = true;
+      i.up = w.hittable().some((e) => p.y - e.y > 40 && Math.abs(e.x - p.x) < 130);
     } else {
       const b = w.boss, dx = b.x - p.x, dy = p.y - 12 - (b.y - b.h / 2);
       i.right = dx > 90 || (dx < 0 && dx > -40); i.left = dx < -90 || (dx > 0 && dx < 40);

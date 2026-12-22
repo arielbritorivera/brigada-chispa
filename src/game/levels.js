@@ -155,7 +155,7 @@ export const LEVELS = [
       .s(14).gate(4, 0, 13, 60, 80).gate(8, 0, 13, 60, 80, 70).e('soldier', 11).block(3, 0, 7, 1)
       .gap(10).mover(3, 8, 3, 3, 0, 260).e('jet', 5, 4)
       .s(18, 11).cp().plat(4, 6, 3).plat(9, 2, 4).it('toy', 11, 2).e('jet', 8, 6).e('shield', 12, 11).e('turret', 15, 11).courier(3, 'shield', 4)
-      .gap(7).s(3, 9).gap(7).s(3, 7).e('mine', 1, 3).gap(8)
+      .gap(6).s(6, 9).gap(6).s(6, 7).e('mine', 1, 3).gap(6)
       .s(20).prop('meteor', 8, { y: 0, every: 120 }).e('jet', 8, 5).e('jet', 14, 6).e('hopper', 11).crate(6, 11, 1, 2).it('hp', 17).courier(2, 'rocket', 5)
       .arena(); b.block(5, 9, 4, 1, 2).block(21, 9, 4, 1, 2);
   } },
