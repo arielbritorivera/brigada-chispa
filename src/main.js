@@ -12,7 +12,7 @@ const stage = document.getElementById('stage');
 
 // Render at an integer multiple of the native size, then let CSS scale it down smoothly.
 function resize() {
-  const r = view.getBoundingClientRect(), k = Math.min(6, Math.max(1, Math.ceil(r.width * devicePixelRatio / VW - 0.05)));
+  const r = view.getBoundingClientRect(), k = Math.min(device.touch ? 3 : 6, Math.max(1, Math.ceil(r.width * devicePixelRatio / VW - 0.05)));
   if (view.width !== VW * k) { view.width = VW * k; view.height = VH * k; out.imageSmoothingEnabled = false; }
 }
 new ResizeObserver(resize).observe(view); resize();
@@ -33,7 +33,7 @@ view.addEventListener('pointerdown', (e) => {
 });
 const taps = [];
 function press(a) { touch[a] = true; taps.push([a, 3]); }
-function enableTouch() { device.touch = true; document.body.classList.add('touch'); }
+function enableTouch() { device.touch = true; document.body.classList.add('touch'); resize(); }
 if (matchMedia('(pointer: coarse)').matches) enableTouch();
 
 const pad = document.getElementById('pad'), knob = document.getElementById('knob'); let padId = null;
@@ -50,7 +50,9 @@ for (const b of document.querySelectorAll('[data-act]')) {
   b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('on'); touch[a] = true; navigator.vibrate?.(8); });
   for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { b.classList.remove('on'); touch[a] = false; });
 }
-document.getElementById('full').addEventListener('click', () => app.fullscreen());
+const full = document.getElementById('full');
+full.hidden = !stage.requestFullscreen; // iPhone Safari has no element fullscreen
+full.addEventListener('click', () => app.fullscreen());
 addEventListener('contextmenu', (e) => { if (device.touch) e.preventDefault(); });
 document.addEventListener('visibilitychange', () => { suspendAudio(document.hidden); if (document.hidden) app.scene.pause?.(); });
 addEventListener('blur', () => app.scene.pause?.());
