@@ -17,7 +17,7 @@ const step = (w, n, input = idle) => { for (let i = 0; i < n; i++) w.update([typ
 function autoplay(level, char, limit = 60 * 60 * 14) {
   const w = new World(newRun(level, [member(char, { id: 'spread', lvl: 2 })]));
   const p = w.players[0];
-  let far = 0, stuck = 0, hold = 0, back = false, held = false; const act = {};
+  let far = 0, stuck = 0, hold = 0, back = false, held = false, cut = 999; const act = {};
   while (!w.done && w.t < limit) {
     p.hp = p.maxhp; if (w.t % 30 === 0) p.energy = 100;
     const i = { fire: true };
@@ -36,7 +36,8 @@ function autoplay(level, char, limit = 60 * 60 * 14) {
       if (p.ground && (gap || p.wall || spike || Math.random() < (riding ? (p.ride.mx && p.ride.x0 + p.ride.mx - p.ride.x > 14 ? 0.002 : 0.05) : 0.02))) { held = true; i.jumpP = true; }
       if (riding && held) { i.right = true; i.left = false; }
       if (!p.ground) i.right = i.right || held;
-      if (held || !p.ground) i.jump = true;
+      if (p.ground) cut = stuck > 400 ? Math.random() * 90 : 999;
+      if (held || (!p.ground && cut-- > 0)) i.jump = held = cut > 0;
       i.up = w.hittable().some((e) => p.y - e.y > 40 && Math.abs(e.x - p.x) < 130);
     } else {
       const b = w.boss, dx = b.x - p.x, dy = p.y - 12 - (b.y - b.h / 2);

@@ -80,7 +80,7 @@ export function updatePlayer(w, p, i) {
   const under = w.tileUnder(p);
   if (p.ground && under === 4) w.shove(p, 0.9);
   if (p.ground && under === 5) w.shove(p, -0.9);
-  if (p.ground && !p.ride && w.t % 6 === 0 && w.isSafe(p)) p.safe = { x: p.x, y: p.y };
+  if (p.ground && !p.ride && w.isSafe(p)) p.safe = { x: p.x, y: p.y };
   const hz = w.hazardAt(p);
   if (hz === 7 && p.inv <= 0) { w.hurtPlayer(p, 1); p.vy = -4; }
   if (hz === 8 || p.y > 300) w.fallOut(p);

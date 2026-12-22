@@ -150,7 +150,7 @@ export const LEVELS = [
     b.s(20).e('jet', 14, 7).coins(6, 9, 6, 30)
       .gap(7).coins(0, 9, 7, 40).s(8, 10).e('turret', 5, 10).gap(7).e('jet', 4, 5)
       .s(12, 8).e('shield', 7, 8).courier(4, 'laser', 3).gap(6)
-      .s(20).cp().block(8, 7, 2, 6).e('mine', 5, 4).e('jet', 14, 5).e('turret', 12).coins(8, 6, 2).spikes(14, 3).it('hp', 18)
+      .s(20).cp().block(8, 7, 2, 6).e('mine', 5, 4).e('jet', 14, 5).e('turret', 16).coins(8, 6, 2).spikes(12, 2).it('hp', 18)
       .gap(12).plat(6, 9, 4).coins(3, 6, 6, 30).e('mine', 8, 5)
       .s(14).gate(4, 0, 13, 60, 80).gate(8, 0, 13, 60, 80, 70).e('soldier', 11).block(3, 0, 7, 1)
       .gap(10).mover(3, 8, 3, 3, 0, 260).e('jet', 5, 4)
