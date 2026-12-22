@@ -6,6 +6,10 @@ El Emperador Óxido robó los juguetes del Planeta Cuerda y los convirtió en m�
 
 ## Jugar
 
+**En línea:** https://arielbritorivera.github.io/brigada-chispa/
+
+En tu computadora:
+
 ```bash
 npm start      # http://localhost:5173
 npm test       # simulación automática de todos los niveles y jefes
