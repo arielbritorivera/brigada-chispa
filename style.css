@@ -11,15 +11,29 @@ body { font: 600 14px/1 ui-monospace, Menlo, Consolas, monospace; color: #fff; u
 .crt #cabinet::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(#0000 0 2px, #00000026 2px 3px), radial-gradient(ellipse at center, #0000 62%, #0d081c80); }
 #touch { display: none; }
 .touch #touch { display: block; position: absolute; inset: 0; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-#pad, #touch button { pointer-events: auto; touch-action: none; }
-#pad { position: absolute; left: calc(18px + env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); width: 132px; height: 132px; border-radius: 50%; background: #ffffff1a; border: 2px solid #ffffff55; display: grid; place-items: center; }
-#knob { width: 56px; height: 56px; border-radius: 50%; background: #ffffff66; border: 2px solid #ffffffaa; pointer-events: none; }
-#acts { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: 70px 70px; gap: 10px; }
-#touch button { height: 70px; border-radius: 50%; border: 2px solid #ffffff88; color: #fff; font: inherit; background: #5a4a8c88; }
-#touch [data-act=fire] { background: #ff4f7b99; }
-#touch [data-act=jump] { background: #2fae7c99; }
-#touch [data-act=special] { background: #ffc23d88; }
-#touch button.on { transform: scale(.92); border-color: #fff; filter: brightness(1.4); }
+#pad, #acts, #touch button { pointer-events: auto; touch-action: none; }
+/* During play each half of the screen is a control surface; in menus taps reach the canvas. */
+#zone-l, #zone-r { position: absolute; bottom: 0; height: 82%; touch-action: none; pointer-events: none; }
+#zone-l { left: 0; width: 48%; }
+#zone-r { right: 0; width: 48%; }
+.playing #zone-l, .playing #zone-r { pointer-events: auto; }
+.playing #pad, .playing #acts, .playing #acts button { pointer-events: none; }
+#pad { position: absolute; left: calc(26px + env(safe-area-inset-left)); bottom: calc(26px + env(safe-area-inset-bottom)); width: 128px; height: 128px; border-radius: 50%; background: #ffffff14; border: 2px solid #ffffff44; display: grid; place-items: center; }
+#pad.on { background: #ffffff24; border-color: #ffffff88; }
+#knob { width: 60px; height: 60px; border-radius: 50%; background: #ffffff66; border: 2px solid #ffffffaa; pointer-events: none; }
+#acts { position: absolute; right: env(safe-area-inset-right); bottom: env(safe-area-inset-bottom); width: 200px; height: 236px; }
+#touch button { border-radius: 50%; border: 2px solid #ffffff88; color: #fff; font: inherit; background: #5a4a8c88; }
+#acts button { position: absolute; padding: 0; opacity: .85; }
+#acts [data-act=jump] { right: 12px; bottom: 18px; width: 92px; height: 92px; background: #2fae7c99; }
+#acts [data-act=fire] { right: 114px; bottom: 12px; width: 78px; height: 78px; background: #ff4f7b99; }
+#acts [data-act=special] { right: 20px; bottom: 120px; width: 66px; height: 66px; background: #ffc23d88; }
+#acts [data-act=swap] { right: 96px; bottom: 104px; width: 54px; height: 54px; font-size: 12px; }
+/* Automatic fire frees the right thumb: power moves next to jump. */
+.auto #acts [data-act=fire] { display: none; }
+.auto #acts [data-act=jump] { width: 104px; height: 104px; }
+.auto #acts [data-act=special] { right: 126px; bottom: 16px; }
+.auto #acts [data-act=swap] { right: 38px; bottom: 134px; }
+#touch button.on { transform: scale(.94); border-color: #fff; filter: brightness(1.4); }
 #touch #hold { position: absolute; top: calc(8px + env(safe-area-inset-top)); left: 50%; translate: -50% 0; width: 44px; height: 44px; border-radius: 12px; }
 #full { position: absolute; right: 10px; bottom: 10px; width: 44px; height: 44px; border: 0; border-radius: 10px; background: #ffffff14; color: #fff; font-size: 20px; opacity: .35; cursor: pointer; }
 #full[hidden] { display: none; }
@@ -30,16 +44,5 @@ body { font: 600 14px/1 ui-monospace, Menlo, Consolas, monospace; color: #fff; u
 @media (orientation: portrait) {
   .touch #stage { place-items: start center; }
   .touch #cabinet { margin-top: calc(56px + env(safe-area-inset-top)); }
-  .touch #pad { width: 160px; height: 160px; bottom: calc(60px + env(safe-area-inset-bottom)); }
-  .touch #acts { bottom: calc(60px + env(safe-area-inset-bottom)); }
-}
-/* Landscape phones: stack the secondary actions at the edge, clear of the playfield. */
-@media (orientation: landscape) and (max-height: 520px) {
-  .touch #acts { grid-template-columns: 66px 66px; gap: 8px; right: calc(6px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom)); }
-  .touch #touch button { height: 66px; opacity: .8; }
-  .touch #touch #hold { height: 40px; width: 40px; }
-  .touch #acts [data-act=swap] { grid-area: 1 / 2; height: 52px; width: 52px; justify-self: end; font-size: 12px; }
-  .touch #acts [data-act=special] { grid-area: 2 / 2; }
-  .touch #acts [data-act=fire] { grid-area: 3 / 1; }
-  .touch #acts [data-act=jump] { grid-area: 3 / 2; }
+  .touch #pad, .touch #acts { bottom: calc(60px + env(safe-area-inset-bottom)); }
 }

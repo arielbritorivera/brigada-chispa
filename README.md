@@ -29,7 +29,7 @@ No tiene dependencias ni compilación: también funciona en GitHub Pages u otro 
 | Fijar posición | Shift / U | T | O | LB / RB |
 | Pausa | Esc / P | Esc / P | Esc / P | Start |
 
-`M` silencia el juego. En celulares y tabletas aparecen controles táctiles.
+`M` silencia el juego. En celulares y tabletas, la palanca aparece donde apoyas el pulgar izquierdo y el disparo es automático (se cambia en Opciones o en Pausa).
 
 ## Contenido
 

@@ -1,6 +1,6 @@
 import { VW, VH, TILE, clamp, TAU } from '../core/util.js';
 import { save, persist, addScore } from '../core/storage.js';
-import { sfx, playSong, applyVolume } from '../core/audio.js';
+import { sfx, playSong, applyVolume, audioState } from '../core/audio.js';
 import { device, listeners, touch } from '../core/input.js';
 import { HEROES, WEAPONS, DIFFS, TOYS, MEDALS, INTRO, ENDING } from '../game/data.js';
 import { LEVELS, SECRET } from '../game/levels.js';
@@ -69,10 +69,11 @@ export const MainMenu = () => {
   return { song: 'title', update({ menu: m }) { app.coop = false; menu.update(m); }, tap: (x, y) => menu.tap(x, y), draw(g, t) { drawParade(g, t); drawLogo(g, C, 66, t); box(g, 130, 126, 220, 110); menu.draw(g, t); } };
 };
 const muteItem = { label: 'SONIDO', value: () => (save.mute ? 'NO' : 'SÍ'), side: () => { save.mute = !save.mute; applyVolume(); persist(); } };
+const autoItem = () => (device.touch ? [{ label: 'DISPARO AUTOMÁTICO', value: () => (save.auto ? 'SÍ' : 'NO'), side: () => { save.auto = !save.auto; persist(); } }] : []);
 const volItem = (label, k) => ({ label, value: () => String(save[k]), side: (d) => { save[k] = clamp(save[k] + d, 0, 10); applyVolume(); persist(); } });
 export const Options = (back) => {
-  const menu = new Menu([volItem('MÚSICA', 'music'), volItem('EFECTOS', 'sfx'), muteItem, { label: 'FILTRO TV RETRO', value: () => (save.crt ? 'SÍ' : 'NO'), side: () => { save.crt = !save.crt; persist(); document.body.classList.toggle('crt', save.crt); } }, { label: 'PANTALLA COMPLETA', act: () => app.fullscreen?.() }, { label: 'VOLVER', act: () => go(back()) }], { y: 88, gap: 22 }); menu.back = () => go(back());
-  return { update({ menu: m }) { menu.update(m); }, tap: (x, y) => menu.tap(x, y), draw(g, t) { drawParade(g, t); shade(g); heading(g, 'OPCIONES'); box(g, 100, 72, 280, 146); menu.draw(g, t); hint(g, 'IZQUIERDA / DERECHA PARA CAMBIAR', t); } };
+  const menu = new Menu([volItem('MÚSICA', 'music'), volItem('EFECTOS', 'sfx'), muteItem, ...autoItem(), { label: 'FILTRO TV RETRO', value: () => (save.crt ? 'SÍ' : 'NO'), side: () => { save.crt = !save.crt; persist(); document.body.classList.toggle('crt', save.crt); } }, ...(document.documentElement.requestFullscreen ? [{ label: 'PANTALLA COMPLETA', act: () => app.fullscreen?.() }] : []), { label: 'VOLVER', act: () => go(back()) }], { y: 86, gap: 19 }); menu.back = () => go(back());
+  return { update({ menu: m }) { menu.update(m); }, tap: (x, y) => menu.tap(x, y), draw(g, t) { drawParade(g, t); shade(g); heading(g, 'OPCIONES'); box(g, 100, 72, 280, 146); menu.draw(g, t); text(g, 'AUDIO: ' + audioState(), C, 226, { align: 0.5, color: audioState() === 'ACTIVO' ? '#8dff6b' : '#ff9b2f' }); hint(g, device.touch ? 'TOCA UNA OPCIÓN PARA CAMBIARLA' : 'IZQUIERDA / DERECHA PARA CAMBIAR', t); } };
 };
 
 // ---- instructions --------------------------------------------------------------
@@ -168,7 +169,7 @@ export const Play = (run) => {
     else if (n === 'medal') medal(a); else if (n === 'respawn') playSong(base); else if (n === 'toy' && !save.toys.includes(a) && !L.secret) { save.toys.push(a); persist(); if (save.toys.length === 10) medal('toys'); }
   };
   const w = new World(run, emit); if (L.secret) medal('secret');
-  const pause = new Menu([{ label: 'CONTINUAR', act: () => { paused = false; } }, volItem('MÚSICA', 'music'), volItem('EFECTOS', 'sfx'), muteItem, { label: 'REINICIAR NIVEL', act: () => { Object.assign(run, snapshot); run.party.forEach((m) => { m.lives = Math.max(m.lives, 1); }); go(Play(run)); } }, { label: 'SALIR AL MENÚ', act: () => { app.coop = false; go(MainMenu()); } }], { y: 104, gap: 18 }); pause.back = () => { paused = false; };
+  const pause = new Menu([{ label: 'CONTINUAR', act: () => { paused = false; } }, volItem('MÚSICA', 'music'), volItem('EFECTOS', 'sfx'), muteItem, ...autoItem(), { label: 'REINICIAR NIVEL', act: () => { Object.assign(run, snapshot); run.party.forEach((m) => { m.lives = Math.max(m.lives, 1); }); go(Play(run)); } }, { label: 'SALIR AL MENÚ', act: () => { app.coop = false; go(MainMenu()); } }], { y: 102, gap: 16 }); pause.back = () => { paused = false; };
   const end = () => {
     app.coop = false;
     if (w.done === 'over') return go(run.score > 0 && qualifies(run.score) ? NameEntry(run, () => GameOver(run)) : GameOver(run));
@@ -178,10 +179,12 @@ export const Play = (run) => {
   };
   return {
     song: base, world: w,
+    get playing() { return !paused && !w.done; },
     pause() { if (!w.done) paused = true; },
     update({ p, menu }) {
       if (menu.pauseP && !w.done) { paused = !paused; sfx('pause'); return; } if (paused) { pause.update(menu); return; }
       if (w.done) { if (++over > (w.done === 'over' ? 70 : 10) && !this.ended) { this.ended = true; end(); } w.fxStep(); return; }
+      if (device.touch && save.auto && !app.coop) p[0].fire = true;
       w.update(p);
     },
     tap: (x, y) => (paused ? pause.tap(x, y) : x > 200 && x < 280 && y < 30 ? (paused = true) : false),

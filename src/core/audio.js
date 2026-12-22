@@ -24,8 +24,27 @@ const SONGS = {
 let ac, master, musicBus, sfxBus, noiseBuf, timer, song = null, step = 0, nextT = 0, waves = {}, songName = null;
 const lastPlayed = {};
 
+// iOS routes Web Audio through the ringer channel, so the silent switch mutes it.
+// Declaring a playback session (or, on older versions, playing a silent media element) avoids that.
+let silent;
+function claimPlayback() {
+  if (navigator.audioSession) { try { navigator.audioSession.type = 'playback'; return; } catch { /* fall through */ } }
+  if (!/iP(hone|ad|od)/.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return;
+  if (!silent) {
+    const n = 4000, v = new DataView(new ArrayBuffer(44 + n)), str = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); str(36, 'data'); v.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+    silent = new Audio(URL.createObjectURL(new Blob([v], { type: 'audio/wav' }))); silent.loop = true;
+  }
+  if (silent.paused) silent.play().catch(() => {});
+}
+export const audioState = () => (!ac ? 'EN ESPERA' : ac.state === 'running' ? 'ACTIVO' : 'BLOQUEADO');
+
+/** Call from every user gesture: iOS may suspend or interrupt the context at any time. */
 export function unlockAudio() {
-  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+  if (ac?.state === 'running') return;
+  claimPlayback();
+  if (ac) { ac.resume().catch(() => {}); return; }
   const AC = globalThis.AudioContext || globalThis.webkitAudioContext; if (!AC) return;
   ac = new AC(); master = ac.createDynamicsCompressor(); master.threshold.value = -14; master.ratio.value = 5; master.connect(ac.destination);
   musicBus = ac.createGain(); sfxBus = ac.createGain(); musicBus.connect(master); sfxBus.connect(master);
@@ -33,11 +52,13 @@ export function unlockAudio() {
   const d = ac.createDelay(), fb = ac.createGain(), wet = ac.createGain(); d.delayTime.value = 0.21; fb.gain.value = 0.28; wet.gain.value = 0.22; musicBus.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(master);
   noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const n = noiseBuf.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
   for (const duty of [0.125, 0.25, 0.5]) { const re = new Float32Array(24), im = new Float32Array(24); for (let k = 1; k < 24; k++) { re[k] = 2 / (k * Math.PI) * Math.sin(2 * Math.PI * k * duty); im[k] = 2 / (k * Math.PI) * (1 - Math.cos(2 * Math.PI * k * duty)); } waves[duty] = ac.createPeriodicWave(re, im); }
+  ac.resume().catch(() => {});
+  const tick = ac.createBufferSource(); tick.buffer = ac.createBuffer(1, 1, 22050); tick.connect(ac.destination); tick.start();
   applyVolume(); timer = setInterval(schedule, 40);
   if (songName) { const s = songName; songName = null; playSong(s); }
 }
 export function applyVolume() { if (!ac) return; const m = save.mute ? 0 : 1; musicBus.gain.setTargetAtTime(m * save.music / 10 * 0.5, ac.currentTime, 0.02); sfxBus.gain.setTargetAtTime(m * save.sfx / 10 * 0.75, ac.currentTime, 0.02); }
-export function suspendAudio(on) { if (ac) on ? ac.suspend() : ac.resume(); }
+export function suspendAudio(on) { if (ac) (on ? ac.suspend() : ac.resume()).catch(() => {}); if (on) silent?.pause(); }
 export function playSong(name) { if (name === songName) return; songName = name; song = name ? SONGS[name] : null; step = 0; if (ac) nextT = ac.currentTime + 0.08; }
 
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);
