@@ -66,7 +66,7 @@ export class World {
       const t = this.tile(c + d, r);
       if (!(SOLID.has(t) || t === 2) || t === 6 || t === 9 || this.tile(c + d, r - 1) === 7) return false;
     }
-    return !this.props.some((q) => q.kind === 'fall' && Math.abs(q.x - p.x) < 40 || (q.kind === 'crusher' || q.kind === 'vent') && Math.abs(q.x - p.x) < 24);
+    return !this.props.some((q) => q.kind === 'fall' && Math.abs(q.x - p.x) < 40 || (q.kind === 'crusher' || q.kind === 'vent' || q.kind === 'spring') && Math.abs(q.x - p.x) < 24);
   }
   hazardAt(p) {
     const y = Math.floor((p.y - 3) / TILE);

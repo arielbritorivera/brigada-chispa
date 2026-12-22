@@ -36,7 +36,7 @@ function autoplay(level, char, limit = 60 * 60 * 14) {
       if (p.ground && (gap || p.wall || spike || Math.random() < (riding ? (p.ride.mx && p.ride.x0 + p.ride.mx - p.ride.x > 14 ? 0.002 : 0.05) : 0.02))) { held = true; i.jumpP = true; }
       if (riding && held) { i.right = true; i.left = false; }
       if (!p.ground) i.right = i.right || held;
-      if (p.ground) cut = stuck > 400 ? Math.random() * 90 : 999;
+      if (p.ground || p.vy < -5) cut = stuck > 400 ? Math.random() * 90 : 999;
       if (held || (!p.ground && cut-- > 0)) i.jump = held = cut > 0;
       i.up = w.hittable().some((e) => p.y - e.y > 40 && Math.abs(e.x - p.x) < 130);
     } else {

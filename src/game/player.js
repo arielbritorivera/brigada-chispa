@@ -51,7 +51,7 @@ export function updatePlayer(w, p, i) {
   }
 
   // Jumping
-  if (p.ground) { p.coyote = 7; p.air = h.airJumps || 0; } else if (p.coyote > 0) p.coyote--;
+  if (p.ground) { p.fuel = 80; p.coyote = 7; p.air = h.airJumps || 0; } else if (p.coyote > 0) p.coyote--;
   if (i.jumpP) p.jbuf = 8;
   if (p.jbuf > 0) {
     if (p.ground && i.down && !ax && w.onOneWay(p)) { p.drop = 10; p.y += 1; p.ground = false; p.jbuf = 0; p.coyote = 0; }
@@ -66,8 +66,8 @@ export function updatePlayer(w, p, i) {
   if (p.jumping && !i.jump && p.vy < -2) { p.vy = -2; p.jumping = false; }
   if (p.dashT <= 0) {
     p.vy = Math.min(p.vy + w.grav * (Math.abs(p.vy) < 0.8 && i.jump ? 0.6 : 1), 6.5);
-    p.hovering = !!(h.hover && i.jump && p.vy > 0.7 && !p.ground);
-    if (p.hovering) { p.vy = 0.7; if (w.t % 4 === 0) w.spark(p.x + rnd(-4, 4), p.y, 0, 1.5, '#58e0ff', 14); }
+    p.hovering = !!(h.hover && i.jump && p.vy > 0.7 && !p.ground && p.fuel > 0);
+    if (p.hovering) { p.fuel--; p.vy = 0.7; if (w.t % 4 === 0) w.spark(p.x + rnd(-4, 4), p.y, 0, 1.5, '#58e0ff', 14); }
   }
 
   const wasAir = !p.ground, fall = p.vy;
